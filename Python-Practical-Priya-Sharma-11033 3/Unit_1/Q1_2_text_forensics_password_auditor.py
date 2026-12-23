@@ -1,0 +1,61 @@
+# Name: Priya Sharma
+# Roll Number: 11033
+# Unit: 1
+# Question Number: 1.2
+
+import re
+import string
+
+paragraph = input("Enter a paragraph: ")
+password = input("Enter a candidate password: ")
+
+words = re.findall(r"\b[\w']+\b", paragraph)
+sentences = [s for s in re.split(r"[.!?]+", paragraph) if s.strip()]
+
+upper = sum(ch.isupper() for ch in paragraph)
+lower = sum(ch.islower() for ch in paragraph)
+digits = sum(ch.isdigit() for ch in paragraph)
+spaces = sum(ch.isspace() for ch in paragraph)
+special = sum(not ch.isalnum() and not ch.isspace() for ch in paragraph)
+
+palindromes = [w for w in words if len(w) > 1 and w.lower() == w.lower()[::-1]]
+reversed_words = [w[::-1] for w in words]
+
+print("\n--- TEXT FORENSICS REPORT ---")
+print("Word count:", len(words))
+print("Sentence count:", len(sentences))
+print("Uppercase:", upper)
+print("Lowercase:", lower)
+print("Digits:", digits)
+print("Special symbols:", special)
+print("Spaces:", spaces)
+print("Palindrome words:", palindromes or "None")
+print("Reversed words:", reversed_words)
+
+# Mask an email-like or phone-like value in the paragraph, if present.
+email = re.search(r"[\w.-]+@[\w.-]+\.\w+", paragraph)
+phone = re.search(r"\b\d{10}\b", paragraph)
+if email:
+    value = email.group()
+    masked = value[:2] + "*" * max(0, len(value) - 4) + value[-2:]
+    print("Masked email:", masked)
+elif phone:
+    value = phone.group()
+    print("Masked phone:", "*" * 6 + value[-4:])
+else:
+    print("Masked preview: No email or 10-digit phone found.")
+
+checks = [
+    len(password) >= 10,
+    any(c.islower() for c in password) and any(c.isupper() for c in password),
+    any(c.isdigit() for c in password),
+    any(c in string.punctuation for c in password),
+    not any(c.isspace() for c in password)
+]
+print("\n--- PASSWORD AUDIT ---")
+labels = ["At least 10 characters", "Mixed uppercase and lowercase",
+          "Contains a digit", "Contains a symbol", "No spaces"]
+for label, passed in zip(labels, checks):
+    print(f"{label}: {'PASS' if passed else 'FAIL'}")
+score = sum(checks)
+print(f"Password strength: {score}/5")
